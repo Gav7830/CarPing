@@ -50,6 +50,16 @@ describe("expoGoRedirect", () => {
     assert.equal(expoGoRedirect(null, "abc-anonymous-8081.exp.direct"), "exps://abc-anonymous-8081.exp.direct/--/auth-callback");
     assert.equal(expoGoRedirect("carping://", "192.168.1.5:8081"), "exp://192.168.1.5:8081/--/auth-callback");
   });
+  it("prefers the dev server the bundle came from", () => {
+    assert.equal(
+      expoGoRedirect("carping://", null, "https://n379mz8-anonymous-8081.exp.direct/index.bundle?platform=android&dev=true"),
+      "exps://n379mz8-anonymous-8081.exp.direct/--/auth-callback",
+    );
+    assert.equal(
+      expoGoRedirect(null, null, "http://192.168.1.5:8081/index.bundle?platform=android"),
+      "exp://192.168.1.5:8081/--/auth-callback",
+    );
+  });
   it("returns null outside Expo Go", () => {
     assert.equal(expoGoRedirect("carping://", null), null);
   });
