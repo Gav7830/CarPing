@@ -19,7 +19,7 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 
 ## Phase 0: Environment and verification
 
-Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed (live smoke test pending network access from the build environment).
+Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed and smoke-tested live (each function boots, rejects the anon key with its own `unauthorized`, answers CORS preflight). A signed-in end-to-end test is still open: it needs a sign-in method (PRD Open Question 6).
 
 | # | Task | Done when |
 |---|---|---|
