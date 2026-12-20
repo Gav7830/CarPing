@@ -21,6 +21,13 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 
 Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed and smoke-tested live (each function boots, rejects the anon key with its own `unauthorized`, answers CORS preflight). A signed-in end-to-end test is still open: it needs the Redirect URL setting (README), a device build, and a test inbox.
 
+Progress (2026-12-21): signed-in test on a real Android phone in Expo Go passed: email-link sign-in (PKCE), add vehicle, "parked here", location reporting every 30 s, plate lookup (not registered / own plate), distance slider saved (500 m). Done along the way:
+- App moved to Expo SDK 58 (the store Expo Go runs only the latest SDK).
+- Custom SMTP through Brevo free tier (300 emails/day, sender is a verified Gmail address); Supabase email limit raised from 2/h to 30/h. Before launch: own domain with DKIM/DMARC, or mail lands in spam.
+- In Expo Go the sign-in link returns to `exp(s)://<dev server>/--/auth-callback`, built from the bundle URL (Expo Go reports `executionEnvironment` as `bare`, so `Linking.createURL` gave `carping://`).
+- Push registration no longer throws where push is unavailable (Expo Go on Android since SDK 53).
+Still open: ping between two users, inbox and block flow (doable on one phone with a second `+alias` email), push and TTS on a development build.
+
 | # | Task | Done when |
 |---|---|---|
 | 0.1 | Create Supabase projects: dev, staging, production | Three projects, keys stored in a secrets manager |
