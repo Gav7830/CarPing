@@ -32,7 +32,7 @@ export const PING_TTS: Record<PingKind, string> = {
 /** Hebrew messages for coarse server reasons. */
 export const REASON_TEXT: Record<string, string> = {
   unavailable: "לא ניתן לשלוח התראה לרכב הזה כרגע.",
-  too_far: "אתה רחוק מהרכב מדי לשליחת התראה (מעל 300 מטר).",
+  too_far: "אתה רחוק מדי מהרכב. בעל הרכב הגביל את המרחק שממנו אפשר לפנות אליו.",
   sender_location_required: "יש להפעיל מיקום כדי לשלוח התראה לרכב הזה.",
   no_reference_location: "אין מיקום עדכני לרכב. נסה שוב מאוחר יותר.",
   wrong_mode: "ההתראה הזו אינה זמינה במצב הנוכחי של הרכב.",
