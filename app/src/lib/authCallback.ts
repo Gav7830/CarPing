@@ -52,3 +52,21 @@ export function parseAuthCallback(url: string): AuthCallback | null {
 
   return null;
 }
+
+/**
+ * The redirect for the sign-in email when the app runs inside Expo Go.
+ * Expo Go only opens exp:// and exps:// links (exps when the dev server runs
+ * through --tunnel), never the app's own carping:// scheme.
+ * Returns null when neither value points at an Expo Go dev server.
+ */
+export function expoGoRedirect(linkingUri: string | null | undefined, hostUri: string | null | undefined): string | null {
+  if (linkingUri && /^exps?:\/\//.test(linkingUri)) {
+    return `${linkingUri.replace(/\/--(\/.*)?$/, "").replace(/\/$/, "")}/--/${AUTH_CALLBACK_PATH}`;
+  }
+  if (hostUri) {
+    const host = hostUri.replace(/\/$/, "");
+    const secure = /\.exp\.direct(:\d+)?$/.test(host);
+    return `${secure ? "exps" : "exp"}://${host}/--/${AUTH_CALLBACK_PATH}`;
+  }
+  return null;
+}

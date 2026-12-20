@@ -1,7 +1,7 @@
 // Run: node --test app/src/lib/authCallback.test.ts   (Node >= 22.6)
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parseAuthCallback } from "./authCallback.ts";
+import { expoGoRedirect, parseAuthCallback } from "./authCallback.ts";
 
 describe("parseAuthCallback", () => {
   it("reads a PKCE code from the app scheme", () => {
@@ -33,5 +33,24 @@ describe("parseAuthCallback", () => {
     assert.equal(parseAuthCallback("carping://invite?x=1"), null);
     assert.equal(parseAuthCallback("carping://auth-callback"), null);
     assert.equal(parseAuthCallback("carping://auth-callback/?foo=bar"), null);
+  });
+});
+
+describe("expoGoRedirect", () => {
+  it("uses the exps:// link of a tunnel dev server", () => {
+    assert.equal(
+      expoGoRedirect("exps://n379mz8-anonymous-8081.exp.direct/--/", "n379mz8-anonymous-8081.exp.direct"),
+      "exps://n379mz8-anonymous-8081.exp.direct/--/auth-callback",
+    );
+  });
+  it("uses the exp:// link on the local network", () => {
+    assert.equal(expoGoRedirect("exp://192.168.1.5:8081", null), "exp://192.168.1.5:8081/--/auth-callback");
+  });
+  it("builds the link from the host when Expo Go gives no linking URI", () => {
+    assert.equal(expoGoRedirect(null, "abc-anonymous-8081.exp.direct"), "exps://abc-anonymous-8081.exp.direct/--/auth-callback");
+    assert.equal(expoGoRedirect("carping://", "192.168.1.5:8081"), "exp://192.168.1.5:8081/--/auth-callback");
+  });
+  it("returns null outside Expo Go", () => {
+    assert.equal(expoGoRedirect("carping://", null), null);
   });
 });

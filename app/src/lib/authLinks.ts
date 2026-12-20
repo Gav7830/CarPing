@@ -1,13 +1,25 @@
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Linking from "expo-linking";
 import { supabase } from "./supabase";
-import { AUTH_CALLBACK_PATH, parseAuthCallback } from "./authCallback";
+import { AUTH_CALLBACK_PATH, expoGoRedirect, parseAuthCallback } from "./authCallback";
 
 /**
  * Where the sign-in email sends the user back to.
  * Dev/production build: carping://auth-callback. Expo Go: exp://<host>/--/auth-callback.
  * Each must be listed under Authentication > URL Configuration > Redirect URLs.
  */
-export const AUTH_REDIRECT_URL = Linking.createURL(AUTH_CALLBACK_PATH);
+export const AUTH_REDIRECT_URL = resolveRedirectUrl();
+
+function resolveRedirectUrl(): string {
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    const url = expoGoRedirect(Constants.linkingUri, Constants.expoConfig?.hostUri);
+    if (url) return url;
+  }
+  return Linking.createURL(AUTH_CALLBACK_PATH);
+}
+
+// Shown in the dev server window, to check which link the email will open.
+if (__DEV__) console.log(`[auth] sign-in link returns to ${AUTH_REDIRECT_URL}`);
 
 /**
  * Signs the user in from a callback URL. Returns null when the URL is not a
