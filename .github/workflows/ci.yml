@@ -22,6 +22,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Eligibility rule tests
         run: node --test supabase/functions/_shared/rules_test.ts
+      - name: App unit tests
+        run: node --test app/src/lib/authCallback.test.ts
       - name: App typecheck
         working-directory: app
         run: |

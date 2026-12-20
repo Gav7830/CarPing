@@ -38,10 +38,19 @@ docs/PLAN.md                               תוכנית מסירה לפי שלב
 - Vercel Hobby מיועד לשימוש לא מסחרי. לשימוש מסחרי: Vercel Pro, או חלופה חינמית כמו Cloudflare Pages או GitHub Pages לדף סטטי.
 
 ### כניסה עם מייל: הגדרה חד-פעמית בדשבורד
-כדי שהמייל יכיל קוד (ולא רק קישור), ב-Supabase: **Authentication → Email Templates**, ובתבניות **Magic Link** ו-**Confirm signup** הוסיפו את `{{ .Token }}`, למשל:
-```html
-<p>קוד הכניסה שלך ל-CarPing: <strong>{{ .Token }}</strong></p>
-```
+המשתמש מקבל מייל עם קישור **Sign in**, לוחץ עליו בטלפון, והאפליקציה נפתחת מחוברת. כדי ש-Supabase יחזיר את הקישור לאפליקציה:
+
+1. בדשבורד של הפרויקט: **Authentication → URL Configuration** (תחת CONFIGURATION).
+2. ב-**Redirect URLs** לוחצים **Add URL** ומוסיפים:
+   - `carping://auth-callback` (גרסת פיתוח וגרסת חנות)
+   - `exp://**` (רק לבדיקות ב-Expo Go)
+3. שומרים.
+
+בלי הצעד הזה Supabase מפנה ל-Site URL (כברירת מחדל `http://localhost:3000`), והקישור לא נפתח.
+
+הקישור עובד רק אם פותחים את המייל **באותו טלפון** שבו ביקשו אותו (PKCE).
+
+**קוד במקום קישור (בהמשך):** עם שולח המיילים המובנה אי אפשר לערוך את התבניות. אחרי חיבור SMTP (Authentication → Emails → Set up SMTP) מוסיפים לתבניות **Magic link or OTP** ו-**Confirm signup** את `{{ .Token }}`, והמסך באפליקציה כבר תומך בהזנת הקוד.
 
 ### Supabase (פרוס)
 - הסכמה הוחלה, ו-4 ה-Edge Functions פעילות.

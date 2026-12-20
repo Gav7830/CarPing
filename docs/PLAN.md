@@ -19,7 +19,7 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 
 ## Phase 0: Environment and verification
 
-Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed and smoke-tested live (each function boots, rejects the anon key with its own `unauthorized`, answers CORS preflight). A signed-in end-to-end test is still open: it needs the email template change (README) and a test inbox.
+Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed and smoke-tested live (each function boots, rejects the anon key with its own `unauthorized`, answers CORS preflight). A signed-in end-to-end test is still open: it needs the Redirect URL setting (README), a device build, and a test inbox.
 
 | # | Task | Done when |
 |---|---|---|
@@ -35,7 +35,7 @@ Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging o
 
 | # | Task | Notes |
 |---|---|---|
-| 1.1 | Email code sign-in end to end, including profile creation; set the email templates to include the code | Verify the email is never returned by any endpoint |
+| 1.1 | Email link sign-in end to end on a device, including profile creation; add `carping://auth-callback` to Redirect URLs | Verify the email is never returned by any endpoint |
 | 1.2 | Vehicle registration with the 5-vehicle limit | Duplicate plate returns a clear message |
 | 1.3 | Owner: "I parked here" and distance slider (50 m to any, default 300 m) | Slider saves once per gesture; server enforces the chosen limit |
 | 1.4 | Owner: location reporting in the foreground every 30 s | Mode switches to driving above 15 km/h |

@@ -43,7 +43,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 ## 6. Core Requirements
 
 ### 6.1 Identity and privacy
-- R1.1 Sign-in with a one-time code sent by email (free with Supabase Auth). The address stays in the auth provider and is never shown to other users.
+- R1.1 Sign-in by email (free with Supabase Auth): a one-time sign-in link that opens the app. Once a custom SMTP provider is set up, the email can also carry a code that the user types. The address stays in the auth provider and is never shown to other users.
 - R1.2 No client-visible response includes a phone number, email, or another user's raw `user_id` beyond the conversation ids the caller is part of.
 - R1.3 Pings expose only the ping kind and time to the owner. The sender is not identifiable.
 - R1.4 Push notifications carry no sender identity.
@@ -140,7 +140,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 3. Who operates the suspension review, and what is the appeal process?
 4. Target launch markets and whether plates from other countries are needed.
 5. Retention: are ping records kept after 30 days? (Currently kept with no automatic deletion.)
-6. ~~Sign-in method~~ Decided 2026-12-20: email one-time code (free). Phone SMS was dropped because it needs a paid SMS provider.
+6. ~~Sign-in method~~ Decided 2026-12-20: email sign-in link (free, works with Supabase's default templates); email code once custom SMTP is set up. Phone SMS was dropped because it needs a paid SMS provider.
 
 ## 12. Out of Scope Decisions (recorded)
 

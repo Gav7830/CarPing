@@ -11,5 +11,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // PKCE: the email link returns a one-time code that only this device can exchange.
+    flowType: "pkce",
   },
 });

@@ -1,13 +1,17 @@
 import React, { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { supabase } from "../lib/supabase";
+import { AUTH_REDIRECT_URL } from "../lib/authLinks";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Email OTP sign-in (free with Supabase Auth). The address stays in auth.users
- * and is never shown to other users. Requires the "Magic Link" email template to
- * include {{ .Token }} so the email carries a code (see README).
+ * Email sign-in (free with Supabase Auth). The address stays in auth.users and
+ * is never shown to other users.
+ * - Default email template: the user taps "Sign in" in the email and the app
+ *   opens signed in (handled in useSession / authLinks).
+ * - With custom SMTP and {{ .Token }} in the template, the email also carries a
+ *   code that can be typed below. Both paths work side by side.
  */
 export default function AuthScreen() {
   const [email, setEmail] = useState("");
@@ -22,7 +26,7 @@ export default function AuthScreen() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: normalized,
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, emailRedirectTo: AUTH_REDIRECT_URL },
     });
     setBusy(false);
     if (error) return Alert.alert("שגיאה", error.message);
@@ -41,7 +45,7 @@ export default function AuthScreen() {
       <Text style={styles.title}>CarPing</Text>
       {!sent ? (
         <>
-          <Text style={styles.hint}>נשלח אליך קוד כניסה למייל. המייל לא מוצג לאף משתמש אחר.</Text>
+          <Text style={styles.hint}>נשלח אליך קישור כניסה למייל. המייל לא מוצג לאף משתמש אחר.</Text>
           <TextInput
             style={styles.input}
             placeholder="כתובת מייל"
@@ -54,12 +58,14 @@ export default function AuthScreen() {
             onChangeText={setEmail}
           />
           <Pressable style={styles.btn} onPress={send} disabled={busy}>
-            <Text style={styles.btnText}>{busy ? "שולח..." : "שלח קוד"}</Text>
+            <Text style={styles.btnText}>{busy ? "שולח..." : "שלח לי קישור כניסה"}</Text>
           </Pressable>
         </>
       ) : (
         <>
-          <Text style={styles.hint}>הזן את הקוד שנשלח אל {normalized}</Text>
+          <Text style={styles.sentTitle}>שלחנו מייל אל {normalized}</Text>
+          <Text style={styles.hint}>פתח את המייל בטלפון הזה ולחץ על הקישור. האפליקציה תיפתח ותכניס אותך.</Text>
+          <Text style={styles.hint}>אם קיבלת במייל קוד, אפשר גם להזין אותו כאן:</Text>
           <TextInput
             style={styles.input}
             placeholder="קוד מהמייל"
@@ -86,6 +92,7 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
   title: { fontSize: 32, fontWeight: "700", textAlign: "center", marginBottom: 16 },
   hint: { fontSize: 15, color: "#4b5563", textAlign: "center" },
+  sentTitle: { fontSize: 18, fontWeight: "600", textAlign: "center" },
   input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 10, padding: 12, fontSize: 18, textAlign: "center" },
   btn: { backgroundColor: "#1d4ed8", padding: 14, borderRadius: 10, alignItems: "center" },
   btnText: { color: "#fff", fontSize: 18, fontWeight: "600" },

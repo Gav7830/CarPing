@@ -1,0 +1,37 @@
+// Run: node --test app/src/lib/authCallback.test.ts   (Node >= 22.6)
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { parseAuthCallback } from "./authCallback.ts";
+
+describe("parseAuthCallback", () => {
+  it("reads a PKCE code from the app scheme", () => {
+    assert.deepEqual(parseAuthCallback("carping://auth-callback?code=abc123"), { kind: "code", code: "abc123" });
+  });
+
+  it("reads a PKCE code from an Expo Go URL", () => {
+    assert.deepEqual(
+      parseAuthCallback("exp://192.168.1.5:8081/--/auth-callback?code=xyz"),
+      { kind: "code", code: "xyz" },
+    );
+  });
+
+  it("reads implicit-flow tokens from the fragment", () => {
+    assert.deepEqual(
+      parseAuthCallback("carping://auth-callback#access_token=AT&refresh_token=RT&expires_in=3600&token_type=bearer"),
+      { kind: "tokens", accessToken: "AT", refreshToken: "RT" },
+    );
+  });
+
+  it("returns the error description for an expired link", () => {
+    assert.deepEqual(
+      parseAuthCallback("carping://auth-callback#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired"),
+      { kind: "error", message: "Email link is invalid or has expired" },
+    );
+  });
+
+  it("ignores other app links and callbacks without credentials", () => {
+    assert.equal(parseAuthCallback("carping://invite?x=1"), null);
+    assert.equal(parseAuthCallback("carping://auth-callback"), null);
+    assert.equal(parseAuthCallback("carping://auth-callback/?foo=bar"), null);
+  });
+});

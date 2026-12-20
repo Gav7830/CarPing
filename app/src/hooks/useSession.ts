@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { startLocationReporting } from "../lib/location";
 import { attachPushListeners, registerForPush } from "../lib/notifications";
+import { listenForSignInLinks } from "../lib/authLinks";
 
 /** Session state plus the side effects that belong to a signed-in user (push, location). */
 export function useSession(): { session: Session | null; ready: boolean } {
@@ -15,7 +17,14 @@ export function useSession(): { session: Session | null; ready: boolean } {
       setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
+    // Sign-in link from the email ("Sign in" button) opens the app here.
+    const stopLinks = listenForSignInLinks((message) =>
+      Alert.alert("הקישור לא תקין", `${message}\nבקש קישור חדש ממסך הכניסה.`),
+    );
+    return () => {
+      sub.subscription.unsubscribe();
+      stopLinks();
+    };
   }, []);
 
   useEffect(() => {
