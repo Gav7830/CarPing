@@ -26,7 +26,7 @@ private.user_secrets (push_token)                                          לא 
 rate_limit_buckets                                                          service role בלבד
 ```
 
-המימוש המלא: `supabase/migrations/20261220000000_init.sql`.
+המימוש המלא: `supabase/migrations/20261220201552_carping_init.sql`. שם הקובץ תואם לגרסה שנרשמה בפרויקט ה-Supabase החי, כך ש-`supabase db push` לא ינסה להריץ אותו שוב.
 
 ## 3. מדיניות RLS (טבלה)
 

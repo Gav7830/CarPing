@@ -110,6 +110,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 | Performance | Eligibility and send under 500 ms server time (to verify). |
 | Availability | Managed Supabase; push depends on Expo Push. |
 | Compliance | Israeli privacy law review required before launch (see Open Questions). |
+| Cost | Free tiers first: Supabase Free, GitHub Actions, Vercel Hobby, Expo Push. Known paid items: SMS for phone sign-in, TURN relay. |
 | Localization | Hebrew UI, RTL. |
 | Platforms | iOS and Android via Expo. |
 
@@ -139,6 +140,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 3. Who operates the suspension review, and what is the appeal process?
 4. Target launch markets and whether plates from other countries are needed.
 5. Retention: are ping records kept after 30 days? (Currently kept with no automatic deletion.)
+6. Sign-in method: phone OTP needs a paid SMS provider. Keep phone, or switch to a free method (email OTP, Google, Apple)?
 
 ## 12. Out of Scope Decisions (recorded)
 

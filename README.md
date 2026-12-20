@@ -18,6 +18,40 @@ docs/PRD.md                                דרישות מוצר (PRD)
 docs/PLAN.md                               תוכנית מסירה לפי שלבים
 ```
 
+## סטאק חינמי ופריסה
+
+| שירות | תוכנית | משמש ל | מצב |
+|---|---|---|---|
+| Supabase | Free | מסד נתונים, Auth, Edge Functions, Realtime, pg_cron | **פרוס**: פרויקט `carping` (eu-central-1) |
+| GitHub Actions | חינם בריפו ציבורי | בדיקות בכל push, פריסת Edge Functions מהריפו | `.github/workflows/ci.yml` |
+| Vercel | Hobby | דף נחיתה ודף הזמנה (`web/`) | מוכן לחיבור |
+| Expo Push | חינם | התראות Push | בקוד |
+| EAS Build | שכבה חינמית | בניית האפליקציה | לא הוגדר |
+
+### מה עלול לעלות כסף
+- **SMS לכניסה עם טלפון**: Supabase Auth צריך ספק SMS (למשל Twilio), וכל הודעה עולה כסף. חלופות חינמיות: כניסה עם מייל (OTP) או Google/Apple.
+- **TURN לשיחות**: STUN חינמי. שרת TURN (לשיחות מאחורי NAT קשוח) בדרך כלל בתשלום או בשכבה חינמית מוגבלת.
+
+### מגבלות של התוכנית החינמית
+- פרויקט חינמי ב-Supabase נכנס להשהיה אחרי שבוע בלי פעילות. מפעילים אותו מחדש מהדשבורד.
+- בארגון יש עכשיו שני פרויקטים חינמיים (`smart-menu` ו-`carping`), וזו המכסה של התוכנית החינמית.
+- Vercel Hobby מיועד לשימוש לא מסחרי. לשימוש מסחרי: Vercel Pro, או חלופה חינמית כמו Cloudflare Pages או GitHub Pages לדף סטטי.
+
+### Supabase (פרוס)
+- הסכמה הוחלה, ו-4 ה-Edge Functions פעילות.
+- הריפו הוא מקור האמת. כדי לפרוס מחדש מהריפו:
+```bash
+supabase functions deploy --project-ref <project-ref>
+```
+- או אוטומטית: הוסיפו ב-GitHub (Settings → Secrets and variables → Actions) את `SUPABASE_ACCESS_TOKEN` ואת `SUPABASE_PROJECT_REF`. מכאן כל push לענף ברירת המחדל יפרוס את הפונקציות.
+
+### Vercel (דף נחיתה והזמנה)
+1. ב-vercel.com: **Add New → Project** ובחרו את הריפו `CarPing`.
+2. **Root Directory**: `web`. **Framework Preset**: Other. בלי פקודת build.
+3. אחרי הפריסה, הגדירו באפליקציה `EXPO_PUBLIC_INVITE_URL=https://<הכתובת>.vercel.app/invite`.
+
+כל push מתעדכן אוטומטית ב-Vercel.
+
 ## הרצה מקומית
 
 ### 1. Supabase
@@ -42,7 +76,7 @@ node --test supabase/functions/_shared/rules_test.ts     # Node >= 22.6
 ### 3. אפליקציה
 ```bash
 cd app
-cp .env.example .env     # מלא URL + publishable key
+cp .env.example .env     # URL + publishable key מהדשבורד: Project Settings → API
 npm install
 npx expo start
 ```

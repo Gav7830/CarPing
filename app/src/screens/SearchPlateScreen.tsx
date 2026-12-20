@@ -15,7 +15,9 @@ interface EligibilityResponse {
   reason?: string;
 }
 
-const INVITE_TEXT = "בוא נצטרף ל-CarPing: תקשורת בין נהגים לפי לוחית רישוי. הורד את האפליקציה כאן: https://carping.example/invite";
+// Set EXPO_PUBLIC_INVITE_URL to the Vercel deployment, e.g. https://<your-app>.vercel.app/invite
+const INVITE_URL = process.env.EXPO_PUBLIC_INVITE_URL ?? "https://carping.example/invite";
+const INVITE_TEXT = `בוא נצטרף ל-CarPing: תקשורת בין נהגים לפי לוחית רישוי. הורד את האפליקציה כאן: ${INVITE_URL}`;
 
 /** Plate search -> eligibility check -> quick ping. Invite screen when not registered. */
 export default function SearchPlateScreen() {

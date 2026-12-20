@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarPing: תקשורת בין נהגים לפי לוחית רישוי</title>
+  <meta name="description" content="שלחו התראה לבעל רכב לפי לוחית הרישוי, בלי לחשוף מספרי טלפון.">
+  <style>
+    :root { --blue: #1d4ed8; --ink: #111827; --muted: #4b5563; --line: #e5e7eb; --bg: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+    .plate { display: inline-block; border: 3px solid var(--ink); border-radius: 8px; background: #facc15; padding: 4px 16px; font-weight: 800; letter-spacing: 3px; font-size: 22px; direction: ltr; }
+    h1 { font-size: 34px; line-height: 1.2; margin: 24px 0 12px; }
+    .lead { font-size: 18px; color: var(--muted); margin: 0 0 32px; }
+    .invite { display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 16px; margin-bottom: 28px; }
+    .is-invite .invite { display: block; }
+    ul { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 12px; }
+    li { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    li strong { display: block; }
+    .stores { display: flex; gap: 12px; flex-wrap: wrap; }
+    .store { flex: 1 1 200px; text-align: center; padding: 14px; border-radius: 10px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; opacity: .55; cursor: not-allowed; }
+    .soon { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    footer { margin-top: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="plate">12-345-67</span>
+    <h1>הגיעו לבעל הרכב, בלי מספר טלפון</h1>
+    <p class="lead">CarPing מאפשרת לשלוח התראה לבעל רכב לפי לוחית הרישוי. חוסם אותך? האורות דולקים? שולחים התראה בלחיצה.</p>
+
+    <section class="invite" aria-live="polite">
+      <strong>מישהו ניסה להגיע אליך דרך CarPing.</strong>
+      הרכב שלך עדיין לא רשום. הורד את האפליקציה ורשום את הלוחית כדי לקבל התראות.
+    </section>
+
+    <ul>
+      <li><strong>פרטיות מלאה</strong>מספרי טלפון אף פעם לא נחשפים, לא לשולח ולא לבעל הרכב.</li>
+      <li><strong>התראות מהירות</strong>חסימה, אורות דולקים, חלון פתוח, פגיעה, פקח או גרירה.</li>
+      <li><strong>בטוח בנהיגה</strong>בזמן נסיעה ההתראה מוקראת בקול, ושיחות וצ'אט חסומים.</li>
+      <li><strong>אתם קובעים</strong>בוחרים מאיזה מרחק אפשר לשלוח לכם התראה, וחוסמים מי שמטריד.</li>
+    </ul>
+
+    <div class="stores">
+      <a class="store" aria-disabled="true">App Store</a>
+      <a class="store" aria-disabled="true">Google Play</a>
+    </div>
+    <p class="soon">האפליקציה תגיע לחנויות בקרוב.</p>
+
+    <footer>CarPing</footer>
+  </main>
+  <script>
+    if (location.pathname.replace(/\/$/, "") === "/invite") document.body.classList.add("is-invite");
+  </script>
+</body>
+</html>

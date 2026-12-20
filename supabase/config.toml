@@ -1,0 +1,16 @@
+# Supabase CLI config. Other settings use CLI defaults.
+# Deploy every function from this repo (the repo is the source of truth):
+#   supabase functions deploy --project-ref <your-project-ref>
+project_id = "carping"
+
+[functions.ping-eligibility]
+verify_jwt = true
+
+[functions.send-quick-ping]
+verify_jwt = true
+
+[functions.open-chat]
+verify_jwt = true
+
+[functions.start-call]
+verify_jwt = true

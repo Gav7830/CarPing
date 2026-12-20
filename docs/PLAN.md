@@ -19,6 +19,8 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 
 ## Phase 0: Environment and verification
 
+Progress (2026-12-20): 0.1 partly done (one free project `carping`, no staging or production yet), 0.2 done (migration applied, cron job present), 0.3 and 0.7 done in `.github/workflows/ci.yml`, 0.4 deployed (live smoke test pending network access from the build environment).
+
 | # | Task | Done when |
 |---|---|---|
 | 0.1 | Create Supabase projects: dev, staging, production | Three projects, keys stored in a secrets manager |
