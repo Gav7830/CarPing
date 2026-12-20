@@ -43,7 +43,7 @@ docs/PLAN.md                               תוכנית מסירה לפי שלב
 1. בדשבורד של הפרויקט: **Authentication → URL Configuration** (תחת CONFIGURATION).
 2. ב-**Redirect URLs** לוחצים **Add URL** ומוסיפים:
    - `carping://auth-callback` (גרסת פיתוח וגרסת חנות)
-   - `exp://**` (רק לבדיקות ב-Expo Go)
+   - `exp://**` ו-`exps://**` (רק לבדיקות ב-Expo Go; `exps` כשמריצים עם `--tunnel`)
 3. שומרים.
 
 בלי הצעד הזה Supabase מפנה ל-Site URL (כברירת מחדל `http://localhost:3000`), והקישור לא נפתח.
