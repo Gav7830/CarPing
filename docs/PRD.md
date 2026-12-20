@@ -82,7 +82,9 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 - R5.4 Signaling runs on private Realtime channels, limited to the two participants.
 
 ### 6.6 Block and report
-- R6.1 The owner can block the sender of a ping, optionally with a report, without learning the sender's identity.
+- R6.1 A user can block a person who harasses them, from a received ping, an incoming or active call, or a chat. The blocked person is never told, and the blocker never learns the other person's identity.
+- R6.1a A block works in both directions: the blocked person cannot send pings, open chats, or call the blocker. Any open call is ended and any open chat stops working at once.
+- R6.1b Every block is also a report for review. Blocks can be undone from the "blocks" list, which shows only an opaque number and the date.
 - R6.2 Three distinct reporters within 7 days suspend the account automatically. Suspension is reviewed by an operator (process to define).
 
 ### 6.7 Registration and invites

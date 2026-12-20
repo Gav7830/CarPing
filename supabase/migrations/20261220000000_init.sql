@@ -161,6 +161,7 @@ $$;
 -- Blocks & reports (anonymity preserved: receivers never learn sender_id)
 -- -----------------------------------------------------------------------------
 create table public.blocks (
+  id         uuid not null default gen_random_uuid() unique,  -- opaque handle for unblock
   blocker_id uuid not null references public.profiles(id) on delete cascade,
   blocked_id uuid not null references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -248,6 +249,12 @@ create table public.calls (
   ended_at   timestamptz,
   check (caller_id <> callee_id)
 );
+
+-- Reports can also come from a call or a chat (added after both tables exist).
+alter table public.reports
+  add column call_id         uuid references public.calls(id) on delete set null,
+  add column conversation_id uuid references public.conversations(id) on delete set null,
+  add constraint reports_one_per_call unique (reporter_id, call_id);
 
 -- -----------------------------------------------------------------------------
 -- Rate limiting (fixed window, atomic). Service role only.
@@ -400,6 +407,115 @@ begin
 end;
 $$;
 
+-- -----------------------------------------------------------------------------
+-- Blocking from calls and chats, and managing blocks.
+-- Blocks take effect in both directions: once blocked, the other person cannot
+-- ping, open a chat with, call, or message the blocker, and gets the same generic
+-- "unavailable" answer as for any other blocked case.
+-- -----------------------------------------------------------------------------
+create function private.block_peer(
+  p_blocker uuid, p_blocked uuid, p_reason text,
+  p_ping uuid, p_call uuid, p_conv uuid, p_report boolean
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_blocker = p_blocked then
+    raise exception 'cannot block yourself' using errcode = '22023';
+  end if;
+  insert into public.blocks (blocker_id, blocked_id)
+  values (p_blocker, p_blocked)
+  on conflict (blocker_id, blocked_id) do nothing;
+
+  if p_report then
+    insert into public.reports (reporter_id, reported_user_id, ping_id, call_id, conversation_id, reason)
+    values (p_blocker, p_blocked, p_ping, p_call, p_conv, left(p_reason, 500))
+    on conflict do nothing;
+  end if;
+end;
+$$;
+
+-- Either participant of a call can block the other side. An open call is ended.
+create function public.block_call_peer(p_call_id uuid, p_report boolean default true, p_reason text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  c    public.calls%rowtype;
+  peer uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated' using errcode = '42501';
+  end if;
+  select * into c from public.calls where id = p_call_id;
+  if not found or auth.uid() not in (c.caller_id, c.callee_id) then
+    raise exception 'not found' using errcode = 'P0002';
+  end if;
+  peer := case when auth.uid() = c.caller_id then c.callee_id else c.caller_id end;
+
+  update public.calls set status = 'ended', ended_at = now()
+  where id = p_call_id and status in ('ringing', 'active');
+
+  perform private.block_peer(auth.uid(), peer, p_reason, null, p_call_id, null, p_report);
+end;
+$$;
+
+-- Either participant of a chat can block the other side. Chat is blocked by chat_allowed().
+create function public.block_conversation_peer(p_conversation_id uuid, p_report boolean default true, p_reason text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  cv   public.conversations%rowtype;
+  peer uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated' using errcode = '42501';
+  end if;
+  select * into cv from public.conversations where id = p_conversation_id;
+  if not found or auth.uid() not in (cv.user_a, cv.user_b) then
+    raise exception 'not found' using errcode = 'P0002';
+  end if;
+  peer := case when auth.uid() = cv.user_a then cv.user_b else cv.user_a end;
+
+  perform private.block_peer(auth.uid(), peer, p_reason, null, null, p_conversation_id, p_report);
+end;
+$$;
+
+-- The caller's own blocks. Returns only an opaque id and the date, never a user id.
+create function public.list_my_blocks()
+returns table (id uuid, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select b.id, b.created_at from public.blocks b
+  where b.blocker_id = auth.uid()
+  order by b.created_at desc
+$$;
+
+create function public.unblock_by_id(p_block_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.blocks where id = p_block_id and blocker_id = auth.uid();
+  if not found then
+    raise exception 'not found' using errcode = 'P0002';
+  end if;
+end;
+$$;
+
 -- Service role only: push token lookup (private schema is not API-exposed).
 create function public.get_push_token(p_user_id uuid)
 returns text
@@ -448,6 +564,13 @@ grant execute on function public.list_received_pings(integer) to authenticated;
 grant execute on function public.report_ping(uuid, text, boolean) to authenticated;
 grant execute on function public.update_call_status(uuid, public.call_status) to authenticated;
 grant execute on function public.register_push_token(text) to authenticated;
+grant execute on function public.block_call_peer(uuid, boolean, text) to authenticated;
+grant execute on function public.block_conversation_peer(uuid, boolean, text) to authenticated;
+grant execute on function public.list_my_blocks() to authenticated;
+grant execute on function public.unblock_by_id(uuid) to authenticated;
+-- private.block_peer is internal: no client grant (private schema is not API-exposed,
+-- and PUBLIC has execute by default, so revoke it explicitly).
+revoke execute on function private.block_peer(uuid, uuid, text, uuid, uuid, uuid, boolean) from public, anon, authenticated;
 grant execute on function public.is_chat_participant(uuid) to authenticated;
 grant execute on function public.chat_allowed(uuid) to authenticated;
 grant execute on function public.normalize_plate(text) to authenticated;

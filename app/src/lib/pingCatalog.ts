@@ -38,3 +38,8 @@ export const REASON_TEXT: Record<string, string> = {
   wrong_mode: "ההתראה הזו אינה זמינה במצב הנוכחי של הרכב.",
   rate_limited: "שלחת יותר מדי בקשות. נסה שוב בעוד כמה דקות.",
 };
+
+/** Short Hebrew label for any ping kind (used by the inbox). */
+export const PING_TEXT_KIND_LABEL: Record<string, string> = Object.fromEntries(
+  [...PARKED_PINGS, ...DRIVING_PINGS].map((p) => [p.kind, p.label]),
+);

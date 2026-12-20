@@ -37,11 +37,14 @@ export async function evaluateTarget(
       .select("lat, lng, speed_mps, updated_at")
       .eq("user_id", ownerId)
       .maybeSingle(),
+    // Blocks work in both directions: either side blocking the other stops contact.
     admin
       .from("blocks")
       .select("blocker_id")
-      .eq("blocker_id", ownerId)
-      .eq("blocked_id", senderId)
+      .or(
+        `and(blocker_id.eq.${ownerId},blocked_id.eq.${senderId}),and(blocker_id.eq.${senderId},blocked_id.eq.${ownerId})`,
+      )
+      .limit(1)
       .maybeSingle(),
   ]);
   for (const r of [owner, sendr, loc, block]) if (r.error) throw r.error;

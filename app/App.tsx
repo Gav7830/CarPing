@@ -4,12 +4,13 @@ import { useSession } from "./src/hooks/useSession";
 import AuthScreen from "./src/screens/AuthScreen";
 import SearchPlateScreen from "./src/screens/SearchPlateScreen";
 import ParkedHereScreen from "./src/screens/ParkedHereScreen";
+import ModerationScreen from "./src/screens/ModerationScreen";
 
 // Hebrew UI: RTL. Takes effect after a reload on the first launch.
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
-type Tab = "search" | "mycar";
+type Tab = "search" | "mycar" | "inbox";
 
 export default function App() {
   const { session, ready } = useSession();
@@ -27,7 +28,9 @@ export default function App() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.content}>
-        {tab === "search" ? <SearchPlateScreen /> : <ParkedHereScreen />}
+        {tab === "search" && <SearchPlateScreen />}
+        {tab === "mycar" && <ParkedHereScreen />}
+        {tab === "inbox" && <ModerationScreen />}
       </View>
       <View style={styles.tabs}>
         <Pressable style={styles.tab} onPress={() => setTab("search")}>
@@ -35,6 +38,9 @@ export default function App() {
         </Pressable>
         <Pressable style={styles.tab} onPress={() => setTab("mycar")}>
           <Text style={[styles.tabText, tab === "mycar" && styles.active]}>הרכב שלי</Text>
+        </Pressable>
+        <Pressable style={styles.tab} onPress={() => setTab("inbox")}>
+          <Text style={[styles.tabText, tab === "inbox" && styles.active]}>התראות וחסימות</Text>
         </Pressable>
       </View>
     </SafeAreaView>
