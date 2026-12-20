@@ -1,0 +1,51 @@
+import React, { useState } from "react";
+import { I18nManager, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { useSession } from "./src/hooks/useSession";
+import AuthScreen from "./src/screens/AuthScreen";
+import SearchPlateScreen from "./src/screens/SearchPlateScreen";
+import ParkedHereScreen from "./src/screens/ParkedHereScreen";
+
+// Hebrew UI: RTL. Takes effect after a reload on the first launch.
+I18nManager.allowRTL(true);
+I18nManager.forceRTL(true);
+
+type Tab = "search" | "mycar";
+
+export default function App() {
+  const { session, ready } = useSession();
+  const [tab, setTab] = useState<Tab>("search");
+
+  if (!ready) return null;
+  if (!session) {
+    return (
+      <SafeAreaView style={styles.root}>
+        <AuthScreen />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <View style={styles.content}>
+        {tab === "search" ? <SearchPlateScreen /> : <ParkedHereScreen />}
+      </View>
+      <View style={styles.tabs}>
+        <Pressable style={styles.tab} onPress={() => setTab("search")}>
+          <Text style={[styles.tabText, tab === "search" && styles.active]}>חיפוש</Text>
+        </Pressable>
+        <Pressable style={styles.tab} onPress={() => setTab("mycar")}>
+          <Text style={[styles.tabText, tab === "mycar" && styles.active]}>הרכב שלי</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: "#fff" },
+  content: { flex: 1 },
+  tabs: { flexDirection: "row", borderTopWidth: 1, borderColor: "#e5e7eb" },
+  tab: { flex: 1, padding: 16, alignItems: "center" },
+  tabText: { fontSize: 16, color: "#6b7280" },
+  active: { color: "#1d4ed8", fontWeight: "700" },
+});

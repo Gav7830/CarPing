@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "CarPing",
+    "slug": "carping",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "carping",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.carping",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "משמש לשליחת התראה לרכב הנכון לפי מיקום החניה או הנסיעה.",
+        "UIBackgroundModes": ["remote-notification"]
+      }
+    },
+    "android": {
+      "package": "com.example.carping",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
+    },
+    "plugins": [
+      ["expo-location", { "locationWhenInUsePermission": "משמש לשליחת התראה לרכב הנכון." }],
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": { "projectId": "REPLACE_WITH_EAS_PROJECT_ID" }
+    }
+  }
+}

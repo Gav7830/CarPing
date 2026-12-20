@@ -1,0 +1,11 @@
+# Supabase local
+supabase/.branches
+supabase/.temp
+.env
+.env.local
+# Edge / Deno
+.deno/
+# App (Expo)
+app/node_modules/
+app/.expo/
+app/dist/
