@@ -1,7 +1,7 @@
 # CarPing: Product Requirements Document (PRD)
 
 **Status:** Draft, MVP scope
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-20 (slider distance limit; blocking from calls and chats)
 **Related:** [docs/PLAN.md](PLAN.md), [docs/architecture.md](architecture.md)
 
 ---
@@ -22,7 +22,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 |---|---|---|
 | G1 | Owners can be reached by plate without anyone seeing a phone number | 0 phone numbers in any client-visible response (tested) |
 | G2 | Quick Pings reach the owner in seconds | p95 send-to-push under 3 s (to be measured in beta) |
-| G3 | Owners control who can reach them | Distance filter and block work end to end |
+| G3 | Owners control who can reach them | Distance slider and blocking (pings, chats, calls) work end to end |
 | G4 | Drivers who are driving get hands-free alerts | TTS plays on arrival in the foreground app |
 | G5 | Abuse is contained | Rate limits in place; auto-suspend after 3 distinct reporters in 7 days |
 
@@ -36,7 +36,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 
 ## 5. Users
 
-- **Owner:** registered vehicle owner. Sets parking spot, distance filter, and receives pings.
+- **Owner:** registered vehicle owner. Sets parking spot and distance limit, receives pings, and can block people who harass them.
 - **Sender:** anyone with a plate and the app. May be a non-owner driver.
 - **Non-registered owner:** a plate with no account. The sender sees an invite share screen.
 
@@ -73,7 +73,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
   - 20 pings per sender per hour.
   - 3 pings per sender to the same plate per hour.
   - 30 pings per plate per hour, from any sender.
-- R4.4 A Quick Ping is stored. The owner can see its kind and time, and can block and report it.
+- R4.4 A Quick Ping is stored. The owner sees its kind and time in an inbox, and can block the sender and report it.
 
 ### 6.5 Chat and calls
 - R5.1 Chat is opened only while the owner is parked. Messages expire after 24 hours.
@@ -84,7 +84,8 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 ### 6.6 Block and report
 - R6.1 A user can block a person who harasses them, from a received ping, an incoming or active call, or a chat. The blocked person is never told, and the blocker never learns the other person's identity.
 - R6.1a A block works in both directions: the blocked person cannot send pings, open chats, or call the blocker. Any open call is ended and any open chat stops working at once.
-- R6.1b Every block is also a report for review. Blocks can be undone from the "blocks" list, which shows only an opaque number and the date.
+- R6.1b Every block is also a report for review. Blocks can be undone from the "blocked" list, which shows only an opaque number and the date.
+- R6.1c Blocking is per account. A person who opens a new account is not blocked by the old block; repeated abuse is handled by reports and auto-suspension.
 - R6.2 Three distinct reporters within 7 days suspend the account automatically. Suspension is reviewed by an operator (process to define).
 
 ### 6.7 Registration and invites
@@ -126,13 +127,14 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 | Speed or location spoofing | Wrong mode or distance decisions | Plan a cross-sample speed check and device attestation (PLAN phase 3) |
 | Plate enumeration | Privacy leak | Lookup rate limit; generic responses |
 | Harassment by many accounts | Owner annoyance | Per-plate rate limit, block, auto-suspend |
+| Harasser opens new accounts | Blocks do not carry over | Auto-suspend, account verification (Phase 3), and per-plate limits |
 | iOS background limits | Driving TTS only in foreground | Set expectations; evaluate native options later |
 | Privacy regulation | Launch delay | Legal review before beta |
-| Owner-side distance filter misread as sender-side | Feature mismatch | Confirm with product (Open Question 1) |
+| Distance limit misread as a sender-side setting | Feature mismatch | Confirm with product (Open Question 1) |
 
 ## 11. Open Questions
 
-1. Confirm that the distance filter is an owner setting (current implementation) and not a sender setting.
+1. Confirm that the distance limit is an owner setting (current implementation: slider, default 300 m) and not a sender setting.
 2. Does a parked car's chat stay open after the owner leaves (currently: chat expires after 24 h)?
 3. Who operates the suspension review, and what is the appeal process?
 4. Target launch markets and whether plates from other countries are needed.

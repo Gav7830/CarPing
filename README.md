@@ -13,7 +13,9 @@ supabase/functions/ping-eligibility/      בדיקה לפני פנייה (ללא
 supabase/functions/send-quick-ping/       שליחת Quick Ping (בדיקה מחדש בשרת + Push)
 supabase/functions/open-chat/             פתיחת צ'אט (רק כשהרכב חונה)
 supabase/functions/start-call/            תזמון שיחה + ICE + Push
-app/                                      Expo / React Native (חיפוש לוחית, חניתי כאן, Quick Ping, TTS)
+app/                                      Expo / React Native (חיפוש לוחית, חניתי כאן + מחוון מרחק, Quick Ping, תיבת התראות וחסימות, TTS)
+docs/PRD.md                                דרישות מוצר (PRD)
+docs/PLAN.md                               תוכנית מסירה לפי שלבים
 ```
 
 ## הרצה מקומית

@@ -1,7 +1,7 @@
 # CarPing: Delivery Plan
 
 **Status:** Draft
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-20 (slider distance limit; blocking from calls and chats)
 **Related:** [docs/PRD.md](PRD.md), [docs/architecture.md](architecture.md)
 
 This plan is phased by milestone, not by calendar date. Durations are left for the team to estimate once owners are assigned.
@@ -11,7 +11,8 @@ This plan is phased by milestone, not by calendar date. Durations are left for t
 - Database schema, RLS, least-privilege grants, rate limit, chat TTL, plate normalization, auto-suspend. Verified on local Postgres 16.
 - Edge Functions: `ping-eligibility`, `send-quick-ping`, `open-chat`, `start-call`.
 - Pure eligibility rules with 14 unit tests passing.
-- Expo app skeleton: auth, plate search with invite, "I parked here", distance filter toggle, Quick Ping sending, Hebrew TTS on driving alerts. Typechecks.
+- Expo app skeleton: auth, plate search with invite, "I parked here", distance slider (50 m to any, default 300 m), Quick Ping sending, inbox with block and unblock, Hebrew TTS on driving alerts. Typechecks.
+- Blocking from pings, calls and chats, in both directions, with an opaque block list. Verified on local Postgres.
 - Architecture diagrams (Quick Ping, WebRTC + Push).
 
 Not yet verified: Edge Functions running on Supabase (no Deno in the build environment), the app on a device, and the Realtime signaling policy.
@@ -38,7 +39,7 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 | 1.4 | Owner: location reporting in the foreground every 30 s | Mode switches to driving above 15 km/h |
 | 1.5 | Sender: plate search, eligibility, Quick Ping send | All reasons shown in Hebrew |
 | 1.6 | Owner: receive push, see pings via `list_received_pings` | No sender field exists in any response |
-| 1.7 | Owner: block and report a ping (`report_ping`) | Blocked sender gets `unavailable` |
+| 1.7 | Owner: inbox of received pings; block sender and report (`report_ping`); blocked list with unblock | Blocked sender gets `unavailable` on every channel |
 | 1.8 | Hebrew TTS on driving alerts (foreground) | Spoken within 1 s of push arrival |
 | 1.9 | Invite share screen for unregistered plates | Share text has no personal data |
 | 1.10 | Error and empty states, loading states, RTL review | Reviewed on both platforms |
@@ -55,6 +56,7 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 | 2.4 | WebRTC: SDP and ICE over Realtime, TURN configured (coturn or managed) | Call connects on mobile data across NAT |
 | 2.5 | Call quality and failure handling, call history with status only | Missed calls recorded as `missed` |
 | 2.6 | Load test: `start-call` and `open-chat` under expected beta load | Rate limits return 429 correctly |
+| 2.7 | Block button on the call and chat screens (`block_call_peer`, `block_conversation_peer`) | Open call ends; chat stops for both sides |
 
 **Exit criteria:** two beta users complete a text chat and a voice call from different networks.
 

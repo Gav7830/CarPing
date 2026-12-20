@@ -17,7 +17,7 @@ auth.users (טלפון, פרטי כניסה)          ← לא נחשף ב-API
   └─ profiles (id, nickname, is_suspended)
        ├─ vehicles (plate 7-8 ספרות, distance_limit_m, parked_lat/lng)   owner_id
        ├─ user_locations (lat, lng, speed_mps, mode GENERATED, updated_at)   שורה אחת לכל משתמש
-       ├─ blocks (blocker_id, blocked_id)                                  ללא גישה ישירה
+       ├─ blocks (id, blocker_id, blocked_id)                              ללא גישה ישירה; id אטום לביטול
        ├─ quick_pings (sender_id, vehicle_id, kind)                        INSERT רק מ-Edge
        ├─ reports (reporter_id, reported_user_id, ping_id)                 דרך RPC בלבד
        ├─ conversations (user_a < user_b) → messages (expires_at = +24h)
@@ -35,9 +35,9 @@ rate_limit_buckets                                                          serv
 | `profiles` | `id = auth.uid()` | UPDATE רק `nickname` | אין טלפון, אין אימייל |
 | `vehicles` | בעלים בלבד | INSERT בעלים (עד 5 לכל משתמש), DELETE בעלים, UPDATE עמודות מוגדרות | אחרים מחפשים דרך `ping-eligibility` בלבד |
 | `user_locations` | אין | רק דרך RPC `report_location` | `mode` מחושב במסד: מעל 15 קמ"ש = `driving` |
-| `blocks` | אין | רק דרך RPC `report_ping` | |
+| `blocks` | אין (`list_my_blocks` מחזיר רק `id` ותאריך) | רק דרך RPC: `report_ping`, `block_call_peer`, `block_conversation_peer`, `unblock_by_id` | חסימה דו-כיוונית |
 | `quick_pings` | השולח רואה את מה ששלח | רק Edge (service role) | המקבל משתמש ב-`list_received_pings()` ללא זהות שולח |
-| `reports` | המדווח | רק דרך RPC `report_ping` | 3 מדווחים שונים ב-7 ימים ⇒ השעיה אוטומטית |
+| `reports` | המדווח | רק דרך ה-RPCs לחסימה ולדיווח (ping / call / chat) | 3 מדווחים שונים ב-7 ימים ⇒ השעיה אוטומטית |
 | `conversations` | משתתפים | רק Edge `open-chat` | |
 | `messages` | משתתפים, לא פג תוקף | משתתף, **ורק אם `chat_allowed()`** (אף צד לא נוהג, אין חסימה) | TTL 24 שעות + pg_cron כל 10 דקות |
 | `calls` | משתתפים | Edge `start-call`; סטטוס דרך RPC `update_call_status` | |
@@ -58,6 +58,8 @@ sender location ─┤  mode = driving ? live GPS : parked    │
    driving → allowed_kinds = DRIVING_KINDS, chat ✗, call ✗
    parked  → allowed_kinds = PARKED_KINDS,  chat ✓, call ✓
 ```
+
+**חסימה דו-כיוונית:** בדיקת הזכאות בשרת (`evaluateTarget`) בודקת חסימה בשני הכיוונים, וגם `chat_allowed()` במסד. מי שנחסם מקבל `unavailable` על כל ערוץ.
 
 ערכי `reason` שחוזרים לשולח הם גסים: `unavailable` (חסימה, השעיה, עצמי), `too_far`, `sender_location_required`, `no_reference_location`. מצב (`mode`) ומרחק מדויק **לא** נחשפים.
 
@@ -151,7 +153,7 @@ flowchart LR
   D --> E[(user_locations<br/>mode = GENERATED)]
   E -->|speed > 15 km/h| F[mode = driving]
   F --> G[chat/call נחסמים<br/>ב-Edge וב-RLS]
-  H[דיווח על ping] --> I[RPC report_ping<br/>+ block אופציונלי]
+  H[חסימה: ping / שיחה / צ'אט] --> I[RPC report_ping / block_call_peer /<br/>block_conversation_peer]
   I --> J{3 מדווחים שונים<br/>ב-7 ימים?}
   J -->|כן| K[profiles.is_suspended = true]
 ```
@@ -163,3 +165,12 @@ flowchart LR
 - **`conversations.user_a/user_b`** חשופים לשני הצדדים כ-UUID פנימיים. אפשר להחליף לכינויים לכל שיחה.
 - **Background TTS** ב-iOS לא נתמך בשלד הזה.
 - **בעלים עם כמה רכבים**: מיקום הנהיגה הוא לכל המשתמש, לא לכל רכב.
+- **חסימה לפי חשבון**: משתמש שפותח חשבון חדש אינו חסום. ההשעיה האוטומטית והאימות (שלב 3) מצמצמים את זה.
+
+## 9. חסימה: זרימה
+
+1. **ממקור ההתראה**: מסך "התראות וחסימות" ← `report_ping(ping_id, reason, block)`. השרת מזהה את השולח, והבעלים לא רואה אותו.
+2. **משיחה**: `block_call_peer(call_id)`. מי שנמצא בשיחה חוסם את הצד השני, והשיחה מסתיימת (`ended`).
+3. **מצ'אט**: `block_conversation_peer(conversation_id)`. `chat_allowed()` נכשל מיד לשני הצדדים.
+4. **ניהול**: `list_my_blocks()` מחזיר `id` ותאריך בלבד. `unblock_by_id(id)` מבטל את החסימה.
+5. **דיווח**: כל חסימה נשמרת גם ב-`reports` (עם `ping_id`, `call_id` או `conversation_id`).
