@@ -15,7 +15,7 @@
 ```
 auth.users (טלפון, פרטי כניסה)          ← לא נחשף ב-API
   └─ profiles (id, nickname, is_suspended)
-       ├─ vehicles (plate 7-8 ספרות, distance_filter, parked_lat/lng)   owner_id
+       ├─ vehicles (plate 7-8 ספרות, distance_limit_m, parked_lat/lng)   owner_id
        ├─ user_locations (lat, lng, speed_mps, mode GENERATED, updated_at)   שורה אחת לכל משתמש
        ├─ blocks (blocker_id, blocked_id)                                  ללא גישה ישירה
        ├─ quick_pings (sender_id, vehicle_id, kind)                        INSERT רק מ-Edge
@@ -50,7 +50,7 @@ rate_limit_buckets                                                          serv
 ```
                  ┌──────────── target (plate) ────────────┐
 sender location ─┤  mode = driving ? live GPS : parked    │
-                 │  distance (אם within_300m):             │
+                 │  distance (אם יש מגבלה, ברירת מחדל 300 מ׳)│
                  │    parked  → parking spot ?? phone     │
                  │    driving → live GPS                  │
                  │  blocked / suspended / self → deny     │

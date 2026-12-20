@@ -14,7 +14,7 @@ const NEAR_300 = { lat: 32.0863, lng: 34.7818 };
 const FAR = { lat: 32.0953, lng: 34.7818 };
 
 const base = (over: Partial<TargetState> = {}): TargetState => ({
-  distanceFilter: "any",
+  distanceLimitM: null,
   parked: TEL_AVIV,
   live: null,
   ownerSuspended: false,
@@ -85,38 +85,43 @@ describe("decide", () => {
     assert.equal(d.canCall, false);
   });
 
-  it("within_300m: near the parking spot is allowed", () => {
-    const d = decide(base({ distanceFilter: "within_300m" }), NEAR_300, NOW);
+  it("limit 300m: near the parking spot is allowed", () => {
+    const d = decide(base({ distanceLimitM: 300 }), NEAR_300, NOW);
     assert.equal(d.allowed, true);
   });
 
-  it("within_300m: 1 km away is denied with too_far", () => {
-    const d = decide(base({ distanceFilter: "within_300m" }), FAR, NOW);
+  it("custom limit: 100 m rejects a sender ~111 m away, 300 m accepts it", () => {
+    assert.equal(decide(base({ distanceLimitM: 100 }), NEAR_300, NOW).reason, "too_far");
+    assert.equal(decide(base({ distanceLimitM: 300 }), NEAR_300, NOW).allowed, true);
+  });
+
+  it("limit 300m: 1 km away is denied with too_far", () => {
+    const d = decide(base({ distanceLimitM: 300 }), FAR, NOW);
     assert.equal(d.allowed, false);
     assert.equal(d.reason, "too_far");
   });
 
-  it("within_300m: missing sender location fails closed", () => {
-    const d = decide(base({ distanceFilter: "within_300m" }), null, NOW);
+  it("limit 300m: missing sender location fails closed", () => {
+    const d = decide(base({ distanceLimitM: 300 }), null, NOW);
     assert.equal(d.reason, "sender_location_required");
   });
 
-  it("within_300m: driving uses live GPS, not the parking spot", () => {
+  it("limit 300m: driving uses live GPS, not the parking spot", () => {
     const live = { ...FAR, speedMps: 20, updatedAtMs: NOW };
     // Sender near the parking spot but far from the moving car -> denied
-    const far = decide(base({ distanceFilter: "within_300m", live }), TEL_AVIV, NOW);
+    const far = decide(base({ distanceLimitM: 300, live }), TEL_AVIV, NOW);
     assert.equal(far.reason, "too_far");
     // Sender next to the moving car -> allowed
     const near = decide(
-      base({ distanceFilter: "within_300m", live: { ...NEAR_300, speedMps: 20, updatedAtMs: NOW } }),
+      base({ distanceLimitM: 300, live: { ...NEAR_300, speedMps: 20, updatedAtMs: NOW } }),
       NEAR_300,
       NOW,
     );
     assert.equal(near.allowed, true);
   });
 
-  it("within_300m with no reference location fails closed", () => {
-    const d = decide(base({ distanceFilter: "within_300m", parked: null, live: null }), NEAR_300, NOW);
+  it("limit 300m with no reference location fails closed", () => {
+    const d = decide(base({ distanceLimitM: 300, parked: null, live: null }), NEAR_300, NOW);
     assert.equal(d.reason, "no_reference_location");
   });
 

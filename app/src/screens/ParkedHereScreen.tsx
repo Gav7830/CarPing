@@ -3,11 +3,12 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-nativ
 import { getCoords } from "../lib/location";
 import { isValidPlate, normalizePlate } from "../lib/plate";
 import { supabase } from "../lib/supabase";
+import DistanceSlider from "../components/DistanceSlider";
 
 interface Vehicle {
   id: string;
   plate: string;
-  distance_filter: "any" | "within_300m";
+  distance_limit_m: number | null;
 }
 
 /** Owner view: register a vehicle, set the distance filter, and mark "I parked here". */
@@ -18,7 +19,7 @@ export default function ParkedHereScreen() {
   const load = async () => {
     const { data, error } = await supabase
       .from("vehicles")
-      .select("id, plate, distance_filter")
+      .select("id, plate, distance_limit_m")
       .order("created_at");
     if (error) return Alert.alert("שגיאה", error.message);
     setVehicles(data as Vehicle[]);
@@ -51,9 +52,11 @@ export default function ParkedHereScreen() {
     Alert.alert("נשמר", "סימנו שחנית כאן.");
   };
 
-  const toggleFilter = async (vehicle: Vehicle) => {
-    const next = vehicle.distance_filter === "any" ? "within_300m" : "any";
-    const { error } = await supabase.from("vehicles").update({ distance_filter: next }).eq("id", vehicle.id);
+  const saveDistance = async (vehicle: Vehicle, limitM: number | null) => {
+    const { error } = await supabase
+      .from("vehicles")
+      .update({ distance_limit_m: limitM })
+      .eq("id", vehicle.id);
     if (error) return Alert.alert("שגיאה", error.message);
     void load();
   };
@@ -68,11 +71,7 @@ export default function ParkedHereScreen() {
           <Pressable style={styles.btn} onPress={() => parkedHere(v)}>
             <Text style={styles.btnText}>חניתי כאן</Text>
           </Pressable>
-          <Pressable onPress={() => toggleFilter(v)}>
-            <Text style={styles.link}>
-              {v.distance_filter === "any" ? "מקבל התראות מכל מרחק" : "מקבל התראות רק עד 300 מטר"} (החלף)
-            </Text>
-          </Pressable>
+          <DistanceSlider value={v.distance_limit_m} onSave={(m) => saveDistance(v, m)} />
         </View>
       ))}
 

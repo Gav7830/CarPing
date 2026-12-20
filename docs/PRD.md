@@ -59,9 +59,10 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 - R3.2 Mode is `driving` when the owner's live speed is above 15 km/h and the location is fresh (within 120 s). Otherwise `parked`.
 - R3.3 Parked pings are only allowed while parked; driving pings only while driving.
 - R3.4 Chat and calls are allowed only while the owner is parked.
-- R3.5 Distance filter, set by the owner:
-  - `any`: no distance check.
-  - `within_300m`: the sender must be within 300 m of the parked spot (or the owner's phone if no spot is saved), or of the live GPS while driving. Missing sender location or missing reference location fails closed.
+- R3.5 Distance limit, set by the owner with a slider. Default 300 m. Steps: 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000 m, and "any distance".
+  - The sender must be within the limit of the parked spot (or the owner's phone if no spot is saved), or of the live GPS while driving.
+  - "Any distance" skips the check.
+  - Missing sender location or missing reference location fails closed.
 - R3.6 Blocked senders, suspended accounts, and self-targeting all return the same generic `unavailable` reason.
 - R3.7 Each send re-runs the full check on the server. Client results are not trusted.
 

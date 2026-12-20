@@ -31,14 +31,15 @@ export function isPingKind(v: unknown): v is PingKind {
 // ----- Constants ------------------------------------------------------------
 
 export const DRIVING_SPEED_KMH = 15;
-export const NEAR_RADIUS_M = 300;
 /** A location older than this is not treated as "live". */
 export const LIVE_FRESH_MS = 120_000;
 
 // ----- Types ----------------------------------------------------------------
 
 export type Mode = "parked" | "driving";
-export type DistanceFilter = "any" | "within_300m";
+/** Slider steps in metres. The last slider position (null) means "any distance". */
+export const DISTANCE_STEPS_M = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000] as const;
+export const DEFAULT_DISTANCE_M = 300;
 
 export interface LiveLocation extends LatLng {
   speedMps: number | null;
@@ -47,7 +48,8 @@ export interface LiveLocation extends LatLng {
 
 /** Everything the server knows about the target, loaded with the service role. */
 export interface TargetState {
-  distanceFilter: DistanceFilter;
+  /** Owner's limit in metres; null = any distance. */
+  distanceLimitM: number | null;
   /** Last parked spot saved by the owner ("חניתי כאן"). */
   parked: LatLng | null;
   /** Owner's device location (live), if reported recently. */
@@ -93,18 +95,18 @@ export function resolveMode(live: LiveLocation | null, nowMs: number): Mode {
 }
 
 /**
- * Distance check (only applied when the owner chose "within_300m").
+ * Distance check (skipped when the owner chose "any distance").
  * Parked: compare with the saved parking spot, else with the owner's phone.
  * Driving: compare with the owner's live GPS.
  */
 export function checkDistance(
-  filter: DistanceFilter,
+  limitM: number | null,
   mode: Mode,
   sender: LatLng | null,
   target: Pick<TargetState, "parked" | "live">,
   nowMs: number,
 ): DenyReason | null {
-  if (filter === "any") return null;
+  if (limitM === null) return null;
   if (!sender) return "sender_location_required";
 
   let reference: LatLng | null;
@@ -115,7 +117,7 @@ export function checkDistance(
   }
   if (!reference) return "no_reference_location";
 
-  return haversineMeters(sender, reference) <= NEAR_RADIUS_M ? null : "too_far";
+  return haversineMeters(sender, reference) <= limitM ? null : "too_far";
 }
 
 export function decide(target: TargetState, sender: LatLng | null, nowMs: number): Decision {
@@ -133,7 +135,7 @@ export function decide(target: TargetState, sender: LatLng | null, nowMs: number
     return denied("not_allowed");
   }
 
-  const distanceReason = checkDistance(target.distanceFilter, mode, sender, target, nowMs);
+  const distanceReason = checkDistance(target.distanceLimitM, mode, sender, target, nowMs);
   if (distanceReason) return denied(distanceReason);
 
   // Driving: quick pings only. Chat and calls are blocked.

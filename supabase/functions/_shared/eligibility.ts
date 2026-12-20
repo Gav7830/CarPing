@@ -19,7 +19,7 @@ export async function evaluateTarget(
 ): Promise<Resolution> {
   const { data: vehicle, error } = await admin
     .from("vehicles")
-    .select("id, owner_id, distance_filter, parked_lat, parked_lng")
+    .select("id, owner_id, distance_limit_m, parked_lat, parked_lng")
     .eq("plate", plate)
     .maybeSingle();
   if (error) throw error;
@@ -56,7 +56,7 @@ export async function evaluateTarget(
     : null;
 
   const target: TargetState = {
-    distanceFilter: vehicle.distance_filter,
+    distanceLimitM: vehicle.distance_limit_m,
     parked:
       vehicle.parked_lat !== null && vehicle.parked_lng !== null
         ? { lat: vehicle.parked_lat, lng: vehicle.parked_lng }

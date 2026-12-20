@@ -20,7 +20,8 @@ revoke all on schema private from public, anon, authenticated;
 -- -----------------------------------------------------------------------------
 -- Enums
 -- -----------------------------------------------------------------------------
-create type public.distance_filter as enum ('any', 'within_300m');
+-- Owner's distance limit in metres for who may reach the car. NULL = any distance.
+-- Allowed steps are kept in sync with DISTANCE_STEPS_M in supabase/functions/_shared/rules.ts.
 
 -- Parked kinds are only allowed while the target is parked; driving kinds only
 -- while the target is driving (enforced by the eligibility rules).
@@ -88,12 +89,13 @@ create table public.vehicles (
   id              uuid primary key default gen_random_uuid(),
   owner_id        uuid not null references public.profiles(id) on delete cascade,
   plate           text not null unique,
-  distance_filter public.distance_filter not null default 'any',
+  distance_limit_m integer default 300,
   parked_lat      double precision,
   parked_lng      double precision,
   parked_at       timestamptz,
   created_at      timestamptz not null default now(),
   constraint plate_format      check (plate ~ '^[0-9]{7,8}$'),
+  constraint distance_step      check (distance_limit_m is null or distance_limit_m in (50, 100, 150, 200, 250, 300, 400, 500, 750, 1000)),
   constraint parked_pair       check ((parked_lat is null) = (parked_lng is null)),
   constraint parked_lat_range  check (parked_lat is null or parked_lat between -90 and 90),
   constraint parked_lng_range  check (parked_lng is null or parked_lng between -180 and 180)
@@ -495,7 +497,7 @@ create policy vehicles_owner_insert on public.vehicles
 create policy vehicles_owner_delete on public.vehicles
   for delete to authenticated using (owner_id = auth.uid());
 revoke update on public.vehicles from authenticated;
-grant  update (distance_filter, parked_lat, parked_lng, parked_at) on public.vehicles to authenticated;
+grant  update (distance_limit_m, parked_lat, parked_lng, parked_at) on public.vehicles to authenticated;
 create policy vehicles_owner_update on public.vehicles
   for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 

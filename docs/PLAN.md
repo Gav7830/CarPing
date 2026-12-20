@@ -34,7 +34,7 @@ Not yet verified: Edge Functions running on Supabase (no Deno in the build envir
 |---|---|---|
 | 1.1 | Phone OTP sign-in end to end, including profile creation | Verify the phone is never returned by any endpoint |
 | 1.2 | Vehicle registration with the 5-vehicle limit | Duplicate plate returns a clear message |
-| 1.3 | Owner: "I parked here" and distance filter toggle | Parking spot update works with RLS |
+| 1.3 | Owner: "I parked here" and distance slider (50 m to any, default 300 m) | Slider saves once per gesture; server enforces the chosen limit |
 | 1.4 | Owner: location reporting in the foreground every 30 s | Mode switches to driving above 15 km/h |
 | 1.5 | Sender: plate search, eligibility, Quick Ping send | All reasons shown in Hebrew |
 | 1.6 | Owner: receive push, see pings via `list_received_pings` | No sender field exists in any response |
