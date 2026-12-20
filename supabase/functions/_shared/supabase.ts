@@ -10,7 +10,7 @@ export function adminClient(): SupabaseClient {
   );
 }
 
-/** Resolves the caller's internal user_id from their JWT. The phone is never read. */
+/** Resolves the caller's internal user_id from their JWT. Contact details are never returned. */
 export async function requireUserId(req: Request, admin: SupabaseClient): Promise<string> {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) throw new HttpError(401, "unauthorized");

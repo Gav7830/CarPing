@@ -2,7 +2,7 @@
 -- CarPing MVP - initial schema
 --
 -- Privacy principles enforced here:
---   * Phone numbers live in auth.users (never exposed by the PostgREST API).
+--   * Sign-in identity (email) lives in auth.users (never exposed by the PostgREST API).
 --   * Every relationship is expressed with internal user_id / vehicle_id.
 --   * Clients never SELECT other users' vehicles, locations, pings or senders.
 --   * Sensitive decisions (eligibility, distance, rate limits, push) run in

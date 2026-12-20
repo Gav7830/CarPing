@@ -20,7 +20,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 
 | # | Goal | Measure of success |
 |---|---|---|
-| G1 | Owners can be reached by plate without anyone seeing a phone number | 0 phone numbers in any client-visible response (tested) |
+| G1 | Owners can be reached by plate without anyone seeing their contact details | 0 emails or phone numbers in any client-visible response (tested) |
 | G2 | Quick Pings reach the owner in seconds | p95 send-to-push under 3 s (to be measured in beta) |
 | G3 | Owners control who can reach them | Distance slider and blocking (pings, chats, calls) work end to end |
 | G4 | Drivers who are driving get hands-free alerts | TTS plays on arrival in the foreground app |
@@ -43,7 +43,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 ## 6. Core Requirements
 
 ### 6.1 Identity and privacy
-- R1.1 Sign-in by phone OTP. The phone number stays in the auth provider.
+- R1.1 Sign-in with a one-time code sent by email (free with Supabase Auth). The address stays in the auth provider and is never shown to other users.
 - R1.2 No client-visible response includes a phone number, email, or another user's raw `user_id` beyond the conversation ids the caller is part of.
 - R1.3 Pings expose only the ping kind and time to the owner. The sender is not identifiable.
 - R1.4 Push notifications carry no sender identity.
@@ -106,11 +106,11 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 | Area | Requirement |
 |---|---|
 | Security | Service-role key never in the client. Least-privilege grants plus RLS on every table. |
-| Privacy | No phone numbers, sender identity, or raw locations exposed. Locations deleted or overwritten, never historized. |
+| Privacy | No contact details (email, phone), sender identity, or raw locations exposed. Locations overwritten, never historized. |
 | Performance | Eligibility and send under 500 ms server time (to verify). |
 | Availability | Managed Supabase; push depends on Expo Push. |
 | Compliance | Israeli privacy law review required before launch (see Open Questions). |
-| Cost | Free tiers first: Supabase Free, GitHub Actions, Vercel Hobby, Expo Push. Known paid items: SMS for phone sign-in, TURN relay. |
+| Cost | Free tiers first: Supabase Free, GitHub Actions, Vercel Hobby, Expo Push. Known paid items: TURN relay; a custom SMTP provider at production email volume (free tiers exist). |
 | Localization | Hebrew UI, RTL. |
 | Platforms | iOS and Android via Expo. |
 
@@ -140,7 +140,7 @@ CarPing lets drivers reach the owner of a car by its license plate, the way a me
 3. Who operates the suspension review, and what is the appeal process?
 4. Target launch markets and whether plates from other countries are needed.
 5. Retention: are ping records kept after 30 days? (Currently kept with no automatic deletion.)
-6. Sign-in method: phone OTP needs a paid SMS provider. Keep phone, or switch to a free method (email OTP, Google, Apple)?
+6. ~~Sign-in method~~ Decided 2026-12-20: email one-time code (free). Phone SMS was dropped because it needs a paid SMS provider.
 
 ## 12. Out of Scope Decisions (recorded)
 
