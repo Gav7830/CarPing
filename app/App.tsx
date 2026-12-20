@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { I18nManager, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useSession } from "./src/hooks/useSession";
 import AuthScreen from "./src/screens/AuthScreen";
 import SearchPlateScreen from "./src/screens/SearchPlateScreen";
@@ -13,6 +14,16 @@ I18nManager.forceRTL(true);
 type Tab = "search" | "mycar" | "inbox";
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Root />
+    </SafeAreaProvider>
+  );
+}
+
+// SafeAreaView from react-native-safe-area-context keeps content clear of the
+// status bar and of Android's navigation buttons (the app draws edge to edge).
+function Root() {
   const { session, ready } = useSession();
   const [tab, setTab] = useState<Tab>("search");
 
