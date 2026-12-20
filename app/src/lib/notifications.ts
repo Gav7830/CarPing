@@ -2,6 +2,7 @@ import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import * as Speech from "expo-speech";
 import Constants from "expo-constants";
+import { Platform } from "react-native";
 import { supabase } from "./supabase";
 import { PING_TTS, type PingKind } from "./pingCatalog";
 
@@ -15,9 +16,22 @@ Notifications.setNotificationHandler({
   }),
 });
 
-/** Asks for permission, gets the Expo push token and stores it server-side. */
+/**
+ * Asks for permission, gets the Expo push token and stores it server-side.
+ * Never throws: without push the app still works, the user just gets no alerts.
+ * Expo Go on Android has no remote push (SDK 53+); that needs a development build.
+ */
 export async function registerForPush(): Promise<void> {
+  try {
+    await register();
+  } catch (e) {
+    console.warn("Push registration skipped:", e instanceof Error ? e.message : String(e));
+  }
+}
+
+async function register(): Promise<void> {
   if (!Device.isDevice) return;
+  if (Constants.expoGoConfig != null && Platform.OS === "android") return;
 
   const current = await Notifications.getPermissionsAsync();
   const status =
